@@ -71,3 +71,14 @@ resource "aws_default_security_group" "main" {
     Name = "${local.name_prefix}-default-restricted-sg"
   }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "web_icmp" {
+  security_group_id            = aws_security_group.web.id
+  referenced_security_group_id = aws_security_group.control.id
+
+  description = "Allow ICMP echo requests from Nagios control server"
+
+  ip_protocol = "icmp"
+  from_port   = 8
+  to_port     = 0
+}
