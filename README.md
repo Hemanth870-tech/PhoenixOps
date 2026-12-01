@@ -174,3 +174,33 @@ Resource collection and Nagios reload are currently initiated manually.
 - 0 configuration errors
 
 Detailed validation results: [Phase 8 — PuppetDB and Automated Discovery](docs/test-results/phase-8-puppetdb-discovery-validation.md).
+
+## Automated Self-Healing Pipeline
+
+PhoenixOps integrates Nagios, AWS Systems Manager and Puppet to automatically detect and remediate web infrastructure failures.
+
+### Implemented Capabilities
+
+- Event-driven remediation on HARD CRITICAL monitoring states.
+- Automated Nginx service recovery.
+- Automated recreation of missing managed webpages.
+- Automated correction of unauthorized webpage content.
+- Secure remote execution through restricted SSM documents.
+- Host-level locking to prevent concurrent remediation.
+- Ten-minute remediation cooldown.
+- Immediate HTTP availability and content verification.
+- Timestamped remediation and recovery logging.
+
+### Observed Recovery Performance
+
+| Metric | Result |
+|---|---|
+| Nginx remediation execution confirmation | 7 seconds from HARD CRITICAL |
+| Content drift verified recovery | 17 seconds from HARD CRITICAL |
+| Content drift verification attempts | 1 |
+| Concurrent duplicate prevention | PASS |
+| Cooldown enforcement | PASS |
+
+These results represent individual validation experiments rather than average MTTR measurements.
+
+Detailed validation: [Phase 9 — Automated Remediation Validation](docs/test-results/phase-9-remediation-validation.md)

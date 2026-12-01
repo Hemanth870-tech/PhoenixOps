@@ -5,6 +5,7 @@ resource "aws_instance" "control" {
   ebs_optimized = true
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [user_data]
   }
 
   subnet_id = aws_subnet.public.id
@@ -60,6 +61,7 @@ resource "aws_instance" "web" {
   ebs_optimized = true
   lifecycle {
     prevent_destroy = true
+    ignore_changes  = [user_data]
   }
 
   credit_specification {

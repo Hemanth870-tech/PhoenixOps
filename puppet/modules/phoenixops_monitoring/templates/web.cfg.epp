@@ -18,10 +18,12 @@ define service {
     host_name               <%= $host_name %>
     service_description     HTTP Availability
     check_command           phoenixops_check_http
+    max_check_attempts      3
     check_interval          1
     retry_interval          1
-    max_check_attempts      3
     notifications_enabled   0
+    event_handler           phoenixops_remediate
+    event_handler_enabled   1
 }
 
 define service {
@@ -29,8 +31,10 @@ define service {
     host_name               <%= $host_name %>
     service_description     HTTP Content Integrity
     check_command           phoenixops_check_content
+    max_check_attempts      3
     check_interval          1
     retry_interval          1
-    max_check_attempts      3
     notifications_enabled   0
+    event_handler           phoenixops_remediate
+    event_handler_enabled   1
 }
