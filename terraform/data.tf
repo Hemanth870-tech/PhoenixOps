@@ -1,12 +1,12 @@
+# Use a pinned official Ubuntu 22.04 LTS AMI
+# Prevent unintended EC2 replacement when new AMIs are released
 
-# Find the latest official Ubuntu 22.04 LTS AMI
 data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"]
+  owners = ["099720109477"]
 
   filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+    name   = "image-id"
+    values = ["ami-0663918c81e287db1"]
   }
 
   filter {

@@ -3,6 +3,9 @@ resource "aws_instance" "control" {
   ami           = data.aws_ami.ubuntu.id
   instance_type = var.control_instance_type
   ebs_optimized = true
+  lifecycle {
+    prevent_destroy = true
+  }
 
   subnet_id = aws_subnet.public.id
 
@@ -55,6 +58,9 @@ resource "aws_instance" "web" {
   ami           = data.aws_ami.ubuntu.id
   instance_type = var.web_instance_type
   ebs_optimized = true
+  lifecycle {
+    prevent_destroy = true
+  }
 
   credit_specification {
     cpu_credits = "standard"

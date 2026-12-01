@@ -132,3 +132,45 @@ Currently under active development.
 Architecture diagrams, deployment instructions,
 implementation details, and reliability test results
 will be added as the project progresses.
+
+## Dynamic Infrastructure Discovery
+
+PhoenixOps integrates PuppetDB with Puppet Server to generate Nagios monitoring configurations dynamically using Puppet exported resources.
+
+### Implemented Workflow
+
+1. Terraform provisions a web server.
+2. Puppet Agent authenticates with Puppet Server.
+3. Puppet installs and configures Nginx.
+4. Monitoring resources are exported to PuppetDB.
+5. The Control Server collects exported resources.
+6. Puppet generates Nagios host and service configurations.
+7. Nagios configuration is validated and reloaded.
+8. The newly provisioned web server becomes monitored.
+
+Resource collection and Nagios reload are currently initiated manually.
+
+### Current Infrastructure Status
+
+| Component | Status |
+|---|---|
+| Terraform Infrastructure | Implemented |
+| Puppet Configuration Management | Implemented |
+| Nagios Monitoring | Implemented |
+| PostgreSQL Integration | Implemented |
+| PuppetDB Integration | Implemented |
+| Dynamic Monitoring Discovery | Validated |
+| Automated Remediation | Upcoming |
+| Python Remediation Engine | Upcoming |
+| CloudWatch and SNS | Upcoming |
+| CI/CD Pipeline | Upcoming |
+
+### Monitoring Validation
+
+- 3 monitored hosts
+- 11 monitored services
+- 180 Nagios commands
+- 0 configuration warnings
+- 0 configuration errors
+
+Detailed validation results: [Phase 8 — PuppetDB and Automated Discovery](docs/test-results/phase-8-puppetdb-discovery-validation.md).

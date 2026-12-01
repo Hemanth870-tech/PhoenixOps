@@ -1,6 +1,21 @@
+<%- | String $host_name, String $address | -%>
+# Managed by Puppet - PhoenixOps
+
+define host {
+    use                     linux-server
+    host_name               <%= $host_name %>
+    alias                   <%= $host_name %>
+    address                 <%= $address %>
+    check_command           check-host-alive
+    max_check_attempts      3
+    check_interval          1
+    retry_interval          1
+    notifications_enabled   0
+}
+
 define service {
     use                     generic-service
-    host_name               phoenixops-web-1
+    host_name               <%= $host_name %>
     service_description     HTTP Availability
     check_command           phoenixops_check_http
     check_interval          1
@@ -11,7 +26,7 @@ define service {
 
 define service {
     use                     generic-service
-    host_name               phoenixops-web-1
+    host_name               <%= $host_name %>
     service_description     HTTP Content Integrity
     check_command           phoenixops_check_content
     check_interval          1

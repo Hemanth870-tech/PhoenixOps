@@ -64,3 +64,12 @@ requirements-local.txt
 .DS_Store
 Thumbs.db
 Desktop.ini
+# Puppet-generated Nagios runtime configurations
+/nagios/configs/discovered/
+# PuppetDB credentials and sensitive runtime files
+/puppet/config/puppetdb/database.ini
+/puppet/config/puppetdb/ssl/
+/puppet/config/puppetserver/ssl/
+*.pem
+*.key
+htdigest.users
