@@ -204,3 +204,46 @@ PhoenixOps integrates Nagios, AWS Systems Manager and Puppet to automatically de
 These results represent individual validation experiments rather than average MTTR measurements.
 
 Detailed validation: [Phase 9 — Automated Remediation Validation](docs/test-results/phase-9-remediation-validation.md)
+
+
+## Phase 10 — Python Remediation Engine
+
+Status: Completed
+
+PhoenixOps uses a modular Python remediation engine to orchestrate
+automated recovery across managed AWS EC2 instances.
+
+### Remediation Capabilities
+
+- Dynamic EC2 discovery using Boto3
+- Failure classification and policy-based decisions
+- Automated AWS SSM command execution
+- Puppet desired-state restoration
+- Retry management with exponential backoff
+- Host-level locking and duplicate prevention
+- Persistent state and cooldown enforcement
+- Structured JSON incident logging
+- Automated HTTP recovery verification
+- Escalation management and operator reconciliation
+
+### Validation Results
+
+| Metric | Result |
+|---|---|
+| Automated unit tests | 153 passed |
+| Live recovery tests | 2/2 successful |
+| Nginx recovery duration | 15.52 seconds |
+| Content drift recovery duration | 15.56 seconds |
+| Average Python recovery duration | 15.54 seconds |
+| Duplicate prevention | Passed |
+| Live cooldown enforcement | Passed |
+| Final monitored services | 11/11 healthy |
+
+Recovery durations represent Python engine detection to verified
+HTTP recovery, excluding initial Nagios detection and confirmation.
+
+Retry and escalation logic are unit tested. CloudWatch and SNS
+integration will be implemented in Phase 11.
+
+Detailed validation:
+[Phase 10 Validation Report](docs/test-results/phase-10-python-remediation-validation.md)
