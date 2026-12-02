@@ -46,7 +46,7 @@
     },
     "escalation": {
         "enabled": true,
-        "sns_enabled": false,
-        "sns_topic_arn": null
+        "sns_enabled": true,
+        "sns_topic_arn": "arn:aws:sns:ap-southeast-2:886472606636:phoenixops-dev-alerts"
     }
 }

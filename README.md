@@ -247,3 +247,18 @@ integration will be implemented in Phase 11.
 
 Detailed validation:
 [Phase 10 Validation Report](docs/test-results/phase-10-python-remediation-validation.md)
+
+## Observability and Incident Notification
+
+PhoenixOps integrates Amazon CloudWatch and Amazon SNS
+with its automated remediation pipeline.
+
+- Centralized Nagios and structured Python incident logs.
+- Automated log collection using CloudWatch Agent.
+- Custom recovery duration and remediation metrics.
+- CloudWatch alarms for operational anomalies.
+- SNS email notifications for incident escalation.
+- Scoped IAM permissions and seven-day log retention.
+- Verified automated Nginx recovery in 10.55 seconds
+  following confirmed failure detection.
+- 153 passing Python unit tests.

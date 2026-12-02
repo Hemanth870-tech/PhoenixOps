@@ -29,7 +29,15 @@ TOPIC_ARN = (
 @pytest.fixture
 def config():
 
-    return Config()
+    configuration = Config()
+
+    configuration.data["escalation"] = {
+        "enabled": True,
+        "sns_enabled": False,
+        "sns_topic_arn": None,
+    }
+
+    return configuration
 
 
 @pytest.fixture
@@ -122,6 +130,8 @@ def test_escalation_record(config, logger):
 
 def test_sns_disabled(config, logger, sns):
 
+    config.data["escalation"]["sns_enabled"] = False
+
     manager = EscalationManager(
         config, logger, sns
     )
@@ -151,6 +161,8 @@ def test_escalation_disabled(config, logger, sns):
 def test_missing_topic(config, logger, sns):
 
     config.data["escalation"]["sns_enabled"] = True
+
+    config.data["escalation"]["sns_topic_arn"] = None
 
     manager = EscalationManager(
         config, logger, sns
