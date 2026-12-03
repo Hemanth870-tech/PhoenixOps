@@ -41,17 +41,19 @@ jobs:
           ruby-version: '3.2'
 
       - name: Install Puppet
-        run: gem install puppet -v 8.22.0 --no-document
+        run: |
+          gem install puppet -v 8.10.0 --no-document
+          puppet --version
 
       - name: Validate Puppet manifests
         run: |
           find puppet -type f -name '*.pp' \
-            -print -exec puppet parser validate {} \;
+            -print -exec puppet parser validate {} +
 
       - name: Validate Puppet EPP templates
         run: |
           find puppet -type f -name '*.epp' \
-            -print -exec puppet epp validate {} \;
+            -print -exec puppet epp validate {} +
 
   shell-validation:
     name: Shell Script Validation
@@ -63,14 +65,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate Bash syntax
-        shell: bash
         run: |
-          set -euo pipefail
-
-          while IFS= read -r -d '' file; do
-            echo "Validating: $file"
-            bash -n "$file"
-          done < <(find nagios scripts -type f -name '*.sh' -print0)
+          find nagios scripts -type f -name '*.sh' \
+            -print -exec bash -n {} \; 
+          find nagios scripts -type f -name '*.sh' \
+            -exec bash -c 'for file; do bash -n "$file" || exit 1; done' _ {} +
 
       - name: Install ShellCheck
         run: |
@@ -78,11 +77,6 @@ jobs:
           sudo apt-get install -y shellcheck
 
       - name: Run ShellCheck
-        shell: bash
         run: |
-          set -euo pipefail
-
-          while IFS= read -r -d '' file; do
-            echo "Scanning: $file"
-            shellcheck --severity=error "$file"
-          done < <(find nagios scripts -type f -name '*.sh' -print0)
+          find nagios scripts -type f -name '*.sh' \
+            -print -exec shellcheck --severity=error {} +
