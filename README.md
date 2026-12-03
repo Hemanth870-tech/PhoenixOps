@@ -262,3 +262,25 @@ with its automated remediation pipeline.
 - Verified automated Nginx recovery in 10.55 seconds
   following confirmed failure detection.
 - 153 passing Python unit tests.
+## CI/CD Pipeline
+
+PhoenixOps uses GitHub Actions to automate:
+
+- Python testing across Python 3.10 and 3.12.
+- Terraform formatting and validation.
+- Checkov infrastructure security scanning.
+- Puppet and ShellCheck validation.
+- Deployment artifact packaging and SHA256 verification.
+
+Validated artifacts are deployed through a controlled manual
+deployment process with production backups, configuration
+validation and functional smoke testing.
+
+### Validation Status
+
+- Python unit tests: 153 passed.
+- Nagios configuration: 0 warnings and 0 errors.
+- Terraform final plan: No infrastructure changes.
+- Automated remediation smoke test: Passed.
+
+AWS OIDC-based automated deployment is deferred.
