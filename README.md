@@ -304,3 +304,16 @@ and Nginx package removal.
 
 Results represent controlled development-environment experiments.
 
+
+## Security and Cost Optimization
+
+- Dedicated IAM roles and restricted remediation permissions.
+- Security group-based network access controls.
+- IMDSv2 enforcement and encrypted EBS storage.
+- Restricted application permissions and authenticated monitoring.
+- Unnecessary RPC service disabled.
+- Local log rotation and seven-day CloudWatch retention.
+- Temporary deployment resource cleanup.
+- Terraform infrastructure synchronization verified.
+
+[Phase 14 security validation report](docs/test-results/phase-14-security-validation.md)
