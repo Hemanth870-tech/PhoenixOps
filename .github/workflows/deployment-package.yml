@@ -1,0 +1,90 @@
+name: Deployment Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and Package PhoenixOps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest==8.3.5
+
+      - name: Run unit tests
+        run: |
+          python -m pytest tests/unit/ -q
+
+      - name: Validate remediation configuration
+        run: |
+          python -m json.tool automation/config/remediation.json > /dev/null
+
+      - name: Validate deployment script
+        run: |
+          bash -n nagios/event_handlers/remediate-python.sh
+
+      - name: Create deployment archive
+        run: |
+          set -euo pipefail
+
+          mkdir -p dist
+
+          tar -czf dist/phoenixops-deployment.tar.gz \
+            --exclude=__pycache__ \
+            --exclude=.pytest_cache \
+            automation \
+            tests \
+            requirements.txt \
+            nagios/event_handlers/remediate-python.sh
+
+      - name: Verify archive contents
+        run: |
+          set -euo pipefail
+
+          tar -tzf dist/phoenixops-deployment.tar.gz \
+            > dist/archive-contents.txt
+
+          grep -Fx "automation/remediation/cli.py" dist/archive-contents.txt
+          grep -Fx "automation/config/remediation.json" dist/archive-contents.txt
+          grep -Fx "nagios/event_handlers/remediate-python.sh" dist/archive-contents.txt
+
+          cat dist/archive-contents.txt
+
+      - name: Generate checksum and release metadata
+        run: |
+          cd dist
+
+          sha256sum phoenixops-deployment.tar.gz \
+            > SHA256SUMS
+
+          sha256sum -c SHA256SUMS
+
+          printf 'Commit: %s\nRun ID: %s\nCreated UTC: %s\n' \
+            "$GITHUB_SHA" \
+            "$GITHUB_RUN_ID" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            > release-info.txt
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: phoenixops-deployment-${{ github.sha }}
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
