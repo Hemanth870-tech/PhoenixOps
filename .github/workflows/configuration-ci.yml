@@ -1,0 +1,88 @@
+
+name: Configuration CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'puppet/**'
+      - 'nagios/**'
+      - 'scripts/**'
+      - '.github/workflows/configuration-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'puppet/**'
+      - 'nagios/**'
+      - 'scripts/**'
+      - '.github/workflows/configuration-ci.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  puppet-validation:
+    name: Puppet Validation
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+
+      - name: Install Puppet
+        run: gem install puppet -v 8.22.0 --no-document
+
+      - name: Validate Puppet manifests
+        run: |
+          find puppet -type f -name '*.pp' \
+            -print -exec puppet parser validate {} \;
+
+      - name: Validate Puppet EPP templates
+        run: |
+          find puppet -type f -name '*.epp' \
+            -print -exec puppet epp validate {} \;
+
+  shell-validation:
+    name: Shell Script Validation
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r -d '' file; do
+            echo "Validating: $file"
+            bash -n "$file"
+          done < <(find nagios scripts -type f -name '*.sh' -print0)
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Run ShellCheck
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r -d '' file; do
+            echo "Scanning: $file"
+            shellcheck --severity=error "$file"
+          done < <(find nagios scripts -type f -name '*.sh' -print0)
