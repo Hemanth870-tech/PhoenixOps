@@ -284,3 +284,23 @@ validation and functional smoke testing.
 - Automated remediation smoke test: Passed.
 
 AWS OIDC-based automated deployment is deferred.
+## Chaos Testing and Recovery Evaluation
+
+PhoenixOps was validated through five controlled fault injections
+covering Nginx service failure, website file deletion, content drift
+and Nginx package removal.
+
+| Metric | Result |
+|---|---:|
+| Successful recoveries | 5/5 |
+| Observed recovery success rate | 100% |
+| Mean Time to Detect | 26.531 s |
+| Mean Time to Recover | 158.713 s |
+| Mean remediation duration | 11.147 s |
+| Production regression tests | 277 passed |
+
+- [Phase 13 validation report](docs/test-results/phase-13-chaos-validation.md)
+- [Experiment evidence](docs/test-results/phase-13/experiment-results.json)
+
+Results represent controlled development-environment experiments.
+

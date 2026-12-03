@@ -8,6 +8,7 @@ export AWS_DEFAULT_REGION="ap-southeast-2"
 export AWS_PAGER=""
 export AWS_MAX_ATTEMPTS=1
 export PYTHONUNBUFFERED=1
+export PYTHONDONTWRITEBYTECODE=1
 export AWS_METADATA_SERVICE_TIMEOUT=2
 export AWS_METADATA_SERVICE_NUM_ATTEMPTS=1
 
@@ -34,16 +35,32 @@ case "$HOST" in
         ;;
 esac
 
+LOG="/var/log/phoenixops/event-handler.log"
+
+exec >> "$LOG" 2>&1
+
+printf '[%s] START host=%s service=%s state=%s type=%s\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    "$HOST" "$SERVICE" "$STATE" "$STATE_TYPE"
+
 cd /opt/phoenixops/python
 
-exec /usr/bin/timeout \
+RC=0
+
+/usr/bin/timeout \
     --signal=TERM \
     --kill-after=5s \
     270s \
     /opt/phoenixops/python/.venv/bin/python \
-    -m automation.remediation.cli \
+    -B -m automation.remediation.cli \
     --host "$HOST" \
     --service "$SERVICE" \
     --state "$STATE" \
     --state-type "$STATE_TYPE" \
-    --execute
+    --execute || RC=$?
+
+printf '[%s] END host=%s exit_code=%s\n' \
+    "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    "$HOST" "$RC"
+
+exit "$RC"
