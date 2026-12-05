@@ -12,6 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_DEFAULT_REGION: ap-southeast-2
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,22 +30,25 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest==8.3.5
+          python -m pip install -r requirements.txt -r requirements-dashboard-dev.txt
+          python -m pip check
 
-      - name: Run unit tests
+      - name: Run automated tests
         run: |
-          python -m pytest tests/unit/ -q
+          python -m pytest tests/ -q
 
-      - name: Validate remediation configuration
+      - name: Validate JSON configuration
         run: |
           python -m json.tool automation/config/remediation.json > /dev/null
+          python -m json.tool automation/chaos/config/chaos.json > /dev/null
+          python -m json.tool docs/test-results/phase-13/experiment-results.json > /dev/null
 
-      - name: Validate deployment script
+      - name: Validate deployment scripts
         run: |
           bash -n nagios/event_handlers/remediate-python.sh
+          bash -n scripts/dashboard/configure-permissions.sh
 
-      - name: Create deployment archive
+      - name: Create remediation deployment archive
         run: |
           set -euo pipefail
 
@@ -48,12 +57,28 @@ jobs:
           tar -czf dist/phoenixops-deployment.tar.gz \
             --exclude=__pycache__ \
             --exclude=.pytest_cache \
+            --exclude='*.pyc' \
             automation \
-            tests \
+            tests/unit \
             requirements.txt \
             nagios/event_handlers/remediate-python.sh
 
-      - name: Verify archive contents
+      - name: Create dashboard deployment archive
+        run: |
+          set -euo pipefail
+
+          tar -czf dist/phoenixops-dashboard.tar.gz \
+            --exclude=__pycache__ \
+            --exclude=.pytest_cache \
+            --exclude='*.pyc' \
+            dashboard \
+            tests/dashboard \
+            requirements-dashboard.txt \
+            requirements-dashboard-dev.txt \
+            scripts/dashboard \
+            docs/test-results/phase-13/experiment-results.json
+
+      - name: Verify remediation archive
         run: |
           set -euo pipefail
 
@@ -64,13 +89,29 @@ jobs:
           grep -Fx "automation/config/remediation.json" dist/archive-contents.txt
           grep -Fx "nagios/event_handlers/remediate-python.sh" dist/archive-contents.txt
 
-          cat dist/archive-contents.txt
-
-      - name: Generate checksum and release metadata
+      - name: Verify dashboard archive
         run: |
+          set -euo pipefail
+
+          tar -tzf dist/phoenixops-dashboard.tar.gz \
+            > dist/dashboard-archive-contents.txt
+
+          grep -Fx "dashboard/main.py" dist/dashboard-archive-contents.txt
+          grep -Fx "dashboard/static/index.html" dist/dashboard-archive-contents.txt
+          grep -Fx "requirements-dashboard.txt" dist/dashboard-archive-contents.txt
+          grep -Fx "scripts/dashboard/phoenixops-dashboard.service" dist/dashboard-archive-contents.txt
+          grep -Fx "scripts/dashboard/configure-permissions.sh" dist/dashboard-archive-contents.txt
+          grep -Fx "docs/test-results/phase-13/experiment-results.json" dist/dashboard-archive-contents.txt
+
+      - name: Generate checksums and release metadata
+        run: |
+          set -euo pipefail
+
           cd dist
 
-          sha256sum phoenixops-deployment.tar.gz \
+          sha256sum \
+            phoenixops-deployment.tar.gz \
+            phoenixops-dashboard.tar.gz \
             > SHA256SUMS
 
           sha256sum -c SHA256SUMS
@@ -81,7 +122,7 @@ jobs:
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             > release-info.txt
 
-      - name: Upload deployment artifact
+      - name: Upload deployment artifacts
         uses: actions/upload-artifact@v4
         with:
           name: phoenixops-deployment-${{ github.sha }}
