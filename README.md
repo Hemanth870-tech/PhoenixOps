@@ -1,319 +1,497 @@
 
 # PhoenixOps
 
-### Self-Healing Cloud Infrastructure with Automated Remediation
+### Self-Healing Web Infrastructure with Automated Remediation Pipeline
 
 ![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900)
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-844FBA)
 ![Puppet](https://img.shields.io/badge/Puppet-Configuration-FE5000)
 ![Nagios](https://img.shields.io/badge/Nagios-Monitoring-000000)
 ![Python](https://img.shields.io/badge/Python-Automation-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-Dashboard-009688)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF)
-![Status](https://img.shields.io/badge/Status-In_Development-yellow)
+![Linux](https://img.shields.io/badge/Linux-Ubuntu-E95420)
+![Python CI](https://github.com/Hemanth870-tech/PhoenixOps/actions/workflows/python-ci.yml/badge.svg)
+![Configuration CI](https://github.com/Hemanth870-tech/PhoenixOps/actions/workflows/configuration-ci.yml/badge.svg)
 
 ## Project Overview
 
-PhoenixOps is a self-healing cloud infrastructure project
-designed to automate infrastructure provisioning,
-configuration management, continuous monitoring,
-failure detection, and automated remediation on AWS.
+PhoenixOps is an AWS-hosted self-healing infrastructure project
+that integrates Infrastructure as Code, configuration management,
+continuous monitoring, event-driven automation and recovery
+verification into a closed-loop remediation system.
 
-The project aims to reduce manual intervention,
-minimize service downtime, and improve infrastructure
-reliability through an automated closed-loop recovery system.
+The platform automatically detects supported web infrastructure
+failures, evaluates remediation policies, restores the desired
+configuration and verifies service recovery without requiring
+manual intervention during the recovery process.
+
+A live operational dashboard provides infrastructure health,
+incident timelines and measured recovery performance.
+
+## Project Highlights
+
+| Metric | Observed Result |
+|---|---:|
+| Managed EC2 instances | 3 |
+| Monitored Nagios services | 11 |
+| Successful chaos experiments | 5/5 |
+| Observed recovery success rate | 100% |
+| Mean Time to Detect (MTTD) | 26.531 s |
+| Mean Time to Recover (MTTR) | 158.713 s |
+| Mean remediation duration | 11.147 s |
+| Local automated tests passed | 314 |
+| Production dashboard tests passed | 38 |
+| Validated failure scenarios | 4 |
+
+Results represent controlled development-environment experiments
+rather than guaranteed production reliability.
 
 ## Problem Statement
 
-Traditional infrastructure operations rely heavily on
-manual failure detection, troubleshooting, and recovery.
+Traditional infrastructure operations rely heavily on manual
+failure detection, troubleshooting and recovery.
 
-This increases service downtime, operational overhead,
-and Mean Time to Repair (MTTR).
+Monitoring tools identify failures, while configuration management
+tools enforce desired state. Without an integrated feedback loop,
+these capabilities remain disconnected and increase operational
+overhead and recovery time.
 
-PhoenixOps addresses these challenges by integrating
-infrastructure monitoring with automated configuration
-management and event-driven remediation.
+PhoenixOps addresses this automation gap by connecting monitoring,
+policy-based remediation, configuration enforcement and recovery
+verification into a unified event-driven workflow.
 
-## Proposed Architecture
+## System Architecture
 
-Terraform provisions AWS infrastructure, Puppet maintains
-the desired server configuration, and Nagios continuously
-monitors service availability.
+```mermaid
+flowchart TB
+    DEV["Developer / GitHub"] --> CI["GitHub Actions"]
+    DEV --> TF["Terraform"]
 
-When a confirmed failure occurs, a Python-based remediation
-engine triggers Puppet through AWS Systems Manager to
-restore the affected service and verify its recovery.
+    subgraph AWS["AWS Cloud - ap-southeast-2"]
+        S3["S3 Terraform State"]
+        SSM["AWS Systems Manager"]
+        CW["Amazon CloudWatch"]
+        SNS["Amazon SNS"]
 
-## Planned Features
+        subgraph VPC["VPC - 10.0.0.0/16"]
+            subgraph CONTROL["Control Node"]
+                NAG["Nagios"]
+                PY["Python Remediation Engine"]
+                PS["Puppet Server"]
+                DB["PuppetDB / PostgreSQL"]
+                DASH["FastAPI Dashboard"]
 
-- Automated AWS infrastructure provisioning
-- Infrastructure as Code using Terraform
-- Configuration management using Puppet
-- Continuous monitoring using Nagios
-- Automatic node discovery using PuppetDB
-- Event-driven self-healing mechanism
-- Python-based remediation engine
-- Secure remote execution using AWS Systems Manager
-- Centralized logging using Amazon CloudWatch
-- Automated email notifications using Amazon SNS
-- CI/CD using GitHub Actions
-- Infrastructure security scanning using Checkov
-- Automated unit testing using Pytest
-- Chaos engineering and reliability testing
-- MTTD and MTTR measurement
+                NAG --> PY
+                PS --> DB
+                NAG -.-> DASH
+                PY -.-> DASH
+            end
+
+            W1["Web Node 1 - Nginx / Puppet Agent"]
+            W2["Web Node 2 - Nginx / Puppet Agent"]
+        end
+
+        PY --> SSM
+        SSM --> W1
+        SSM --> W2
+
+        NAG -->|"HTTP Monitoring"| W1
+        NAG -->|"HTTP Monitoring"| W2
+
+        W1 -->|"Puppet Catalog"| PS
+        W2 -->|"Puppet Catalog"| PS
+
+        PY --> SNS
+        CONTROL --> CW
+        CW --> SNS
+    end
+
+    TF --> S3
+    TF -.-> VPC
+
+    BROWSER["Authorized Operator"] -->|"SSM Port Forwarding"| SSM
+    SSM --> DASH
+```
+
+Detailed architecture documentation:
+
+- [Infrastructure Architecture](docs/architecture/infrastructure.md)
+- [Remediation Pipeline](docs/architecture/remediation-pipeline.md)
+- [CI/CD Architecture](docs/architecture/cicd-pipeline.md)
+- [Dashboard Architecture](docs/architecture/dashboard-architecture.md)
 
 ## Technology Stack
 
 | Category | Technologies |
-|----------|--------------|
-| Cloud Platform | AWS |
+|---|---|
+| Cloud Infrastructure | AWS EC2, VPC, EBS |
 | Infrastructure as Code | Terraform |
+| Remote State | Amazon S3 |
 | Configuration Management | Puppet, PuppetDB |
+| Database | PostgreSQL |
 | Monitoring | Nagios Core |
 | Automation | Python, Boto3, Bash |
+| Remote Execution | AWS Systems Manager |
+| Observability | Amazon CloudWatch |
+| Incident Notification | Amazon SNS |
+| Backend Dashboard | FastAPI, Uvicorn |
+| Frontend Dashboard | HTML, CSS, JavaScript |
 | CI/CD | GitHub Actions |
-| Security Scanning | Checkov |
-| Testing | Pytest |
-| Operating System | Ubuntu Linux |
+| Security Analysis | Checkov, ShellCheck |
+| Automated Testing | pytest |
+| Operating System | Ubuntu 22.04 LTS |
 | Web Server | Nginx |
+| Service Management | systemd |
 | Version Control | Git, GitHub |
 
-## AWS Services
+## Implemented Features
 
-- Amazon EC2
-- Amazon VPC
-- Amazon EBS
-- AWS IAM
-- Amazon S3
-- AWS Systems Manager
-- Amazon CloudWatch
-- Amazon SNS
-- AWS Budgets
+### Infrastructure Provisioning
 
-## Project Structure
+- Terraform-managed AWS infrastructure.
+- Dedicated VPC and public subnet.
+- One control node and two managed web nodes.
+- Encrypted EBS volumes.
+- Remote Terraform state with S3 locking.
+- Restricted security group ingress.
+- Dedicated IAM instance roles.
 
-    PhoenixOps/
-    ├── terraform/
-    ├── puppet/
-    ├── nagios/
-    ├── automation/
-    ├── scripts/
-    ├── tests/
-    ├── docs/
-    ├── .github/workflows/
-    ├── .gitignore
-    ├── requirements.txt
-    ├── requirements-dev.txt
-    └── README.md
+### Configuration Management and Discovery
 
-## Project Progress
+- Puppet-managed Nginx installation and service state.
+- Managed website content.
+- Puppet Server and PuppetDB integration.
+- PostgreSQL-backed PuppetDB.
+- Dynamic Nagios configuration generation using exported resources.
+- Operator-controlled resource collection and Nagios reload.
 
-- [x] AWS account creation
-- [x] Local development environment
-- [ ] AWS account security verification
-- [ ] GitHub repository setup
-- [ ] Terraform infrastructure provisioning
-- [ ] Linux server configuration
-- [ ] Puppet configuration management
-- [ ] Nagios monitoring
-- [ ] PuppetDB automatic discovery
-- [ ] Core self-healing mechanism
-- [ ] Python and AWS SSM integration
-- [ ] CloudWatch and SNS integration
-- [ ] CI/CD pipeline
-- [ ] Chaos engineering and reliability testing
-- [ ] Security and cost optimization
-- [ ] Final documentation and demonstration
+### Monitoring and Automated Remediation
 
-## Project Status
+- Continuous HTTP availability and content monitoring.
+- HARD CRITICAL event filtering.
+- Python-based failure classification.
+- Policy-driven remediation and escalation.
+- EC2 discovery using Boto3 and resource tags.
+- Restricted SSM command execution.
+- Puppet desired-state restoration.
+- HTTP recovery verification.
 
-Currently under active development.
+### Remediation Safeguards
 
-Architecture diagrams, deployment instructions,
-implementation details, and reliability test results
-will be added as the project progresses.
+- Host allowlisting.
+- Per-host execution locking.
+- Concurrent duplicate prevention.
+- Ten-minute cooldown.
+- Bounded retries with exponential backoff.
+- Persistent pending-command state.
+- Operator reconciliation for uncertain command outcomes.
+- Structured incident logging.
+- Escalation when recovery cannot be confirmed.
 
-## Dynamic Infrastructure Discovery
+### Observability
 
-PhoenixOps integrates PuppetDB with Puppet Server to generate Nagios monitoring configurations dynamically using Puppet exported resources.
+- Centralized Nagios and remediation logs.
+- CloudWatch Agent integration.
+- Custom remediation metrics.
+- CloudWatch operational alarms.
+- SNS incident escalation.
+- Seven-day CloudWatch log retention.
 
-### Implemented Workflow
+### CI/CD
 
-1. Terraform provisions a web server.
-2. Puppet Agent authenticates with Puppet Server.
-3. Puppet installs and configures Nginx.
-4. Monitoring resources are exported to PuppetDB.
-5. The Control Server collects exported resources.
-6. Puppet generates Nagios host and service configurations.
-7. Nagios configuration is validated and reloaded.
-8. The newly provisioned web server becomes monitored.
-
-Resource collection and Nagios reload are currently initiated manually.
-
-### Current Infrastructure Status
-
-| Component | Status |
-|---|---|
-| Terraform Infrastructure | Implemented |
-| Puppet Configuration Management | Implemented |
-| Nagios Monitoring | Implemented |
-| PostgreSQL Integration | Implemented |
-| PuppetDB Integration | Implemented |
-| Dynamic Monitoring Discovery | Validated |
-| Automated Remediation | Upcoming |
-| Python Remediation Engine | Upcoming |
-| CloudWatch and SNS | Upcoming |
-| CI/CD Pipeline | Upcoming |
-
-### Monitoring Validation
-
-- 3 monitored hosts
-- 11 monitored services
-- 180 Nagios commands
-- 0 configuration warnings
-- 0 configuration errors
-
-Detailed validation results: [Phase 8 — PuppetDB and Automated Discovery](docs/test-results/phase-8-puppetdb-discovery-validation.md).
-
-## Automated Self-Healing Pipeline
-
-PhoenixOps integrates Nagios, AWS Systems Manager and Puppet to automatically detect and remediate web infrastructure failures.
-
-### Implemented Capabilities
-
-- Event-driven remediation on HARD CRITICAL monitoring states.
-- Automated Nginx service recovery.
-- Automated recreation of missing managed webpages.
-- Automated correction of unauthorized webpage content.
-- Secure remote execution through restricted SSM documents.
-- Host-level locking to prevent concurrent remediation.
-- Ten-minute remediation cooldown.
-- Immediate HTTP availability and content verification.
-- Timestamped remediation and recovery logging.
-
-### Observed Recovery Performance
-
-| Metric | Result |
-|---|---|
-| Nginx remediation execution confirmation | 7 seconds from HARD CRITICAL |
-| Content drift verified recovery | 17 seconds from HARD CRITICAL |
-| Content drift verification attempts | 1 |
-| Concurrent duplicate prevention | PASS |
-| Cooldown enforcement | PASS |
-
-These results represent individual validation experiments rather than average MTTR measurements.
-
-Detailed validation: [Phase 9 — Automated Remediation Validation](docs/test-results/phase-9-remediation-validation.md)
-
-
-## Phase 10 — Python Remediation Engine
-
-Status: Completed
-
-PhoenixOps uses a modular Python remediation engine to orchestrate
-automated recovery across managed AWS EC2 instances.
-
-### Remediation Capabilities
-
-- Dynamic EC2 discovery using Boto3
-- Failure classification and policy-based decisions
-- Automated AWS SSM command execution
-- Puppet desired-state restoration
-- Retry management with exponential backoff
-- Host-level locking and duplicate prevention
-- Persistent state and cooldown enforcement
-- Structured JSON incident logging
-- Automated HTTP recovery verification
-- Escalation management and operator reconciliation
-
-### Validation Results
-
-| Metric | Result |
-|---|---|
-| Automated unit tests | 153 passed |
-| Live recovery tests | 2/2 successful |
-| Nginx recovery duration | 15.52 seconds |
-| Content drift recovery duration | 15.56 seconds |
-| Average Python recovery duration | 15.54 seconds |
-| Duplicate prevention | Passed |
-| Live cooldown enforcement | Passed |
-| Final monitored services | 11/11 healthy |
-
-Recovery durations represent Python engine detection to verified
-HTTP recovery, excluding initial Nagios detection and confirmation.
-
-Retry and escalation logic are unit tested. CloudWatch and SNS
-integration will be implemented in Phase 11.
-
-Detailed validation:
-[Phase 10 Validation Report](docs/test-results/phase-10-python-remediation-validation.md)
-
-## Observability and Incident Notification
-
-PhoenixOps integrates Amazon CloudWatch and Amazon SNS
-with its automated remediation pipeline.
-
-- Centralized Nagios and structured Python incident logs.
-- Automated log collection using CloudWatch Agent.
-- Custom recovery duration and remediation metrics.
-- CloudWatch alarms for operational anomalies.
-- SNS email notifications for incident escalation.
-- Scoped IAM permissions and seven-day log retention.
-- Verified automated Nginx recovery in 10.55 seconds
-  following confirmed failure detection.
-- 153 passing Python unit tests.
-## CI/CD Pipeline
-
-PhoenixOps uses GitHub Actions to automate:
-
-- Python testing across Python 3.10 and 3.12.
+- Python 3.10 and 3.12 automated testing.
 - Terraform formatting and validation.
-- Checkov infrastructure security scanning.
-- Puppet and ShellCheck validation.
-- Deployment artifact packaging and SHA256 verification.
+- Checkov infrastructure security analysis.
+- Puppet manifest and template validation.
+- Bash syntax and ShellCheck validation.
+- Independent remediation and dashboard deployment archives.
+- SHA256 artifact integrity verification.
+- Controlled manual AWS deployment.
 
-Validated artifacts are deployed through a controlled manual
-deployment process with production backups, configuration
-validation and functional smoke testing.
+## Automated Remediation Workflow
 
-### Validation Status
+```mermaid
+flowchart TD
+    A["Infrastructure Failure"] --> B["Nagios Detection"]
+    B --> C{"HARD CRITICAL?"}
+    C -->|No| D["Continue Monitoring"]
+    C -->|Yes| E["Python Remediation Engine"]
+    E --> F["Classification and Policy Evaluation"]
+    F --> G{"Remediation Eligible?"}
+    G -->|Ignore or Skip| H["Record Event"]
+    G -->|Escalate| I["SNS Notification"]
+    G -->|Remediate| J["Lock and Cooldown Checks"]
+    J --> K["AWS SSM Run Command"]
+    K --> L["Puppet Desired-State Restoration"]
+    L --> M["HTTP Recovery Verification"]
+    M --> N{"Recovery Verified?"}
+    N -->|Yes| O["Record Successful Recovery"]
+    N -->|No| P["Bounded Retry or Escalation"]
+    P --> I
+    O --> D
+```
 
-- Python unit tests: 153 passed.
-- Nagios configuration: 0 warnings and 0 errors.
-- Terraform final plan: No infrastructure changes.
-- Automated remediation smoke test: Passed.
+The detailed remediation architecture documents command-state
+handling, retry restrictions and uncertain execution outcomes.
 
-AWS OIDC-based automated deployment is deferred.
-## Chaos Testing and Recovery Evaluation
+## Infrastructure Inventory
 
-PhoenixOps was validated through five controlled fault injections
-covering Nginx service failure, website file deletion, content drift
-and Nginx package removal.
+| Host | Instance Type | Role |
+|---|---|---|
+| phoenixops-control | m7i-flex.large | Monitoring, automation and dashboard |
+| phoenixops-web-1 | t3.micro | Managed web server |
+| phoenixops-web-2 | t3.micro | Managed web server |
+
+| Infrastructure Setting | Value |
+|---|---|
+| AWS Region | ap-southeast-2 |
+| Availability Zone | ap-southeast-2a |
+| VPC CIDR | 10.0.0.0/16 |
+| Subnet CIDR | 10.0.1.0/24 |
+| Control Storage | 30 GiB gp3 |
+| Web Storage | 10 GiB gp3 per node |
+
+## Live Operations Dashboard
+
+The PhoenixOps dashboard is deployed on the AWS control node
+as a dedicated non-root systemd service.
+![PhoenixOps Live Operations Dashboard](docs/screenshots/dashboard-overview.png)
+
+### Dashboard Capabilities
+
+- Live infrastructure health.
+- Control-node service status.
+- Web-node availability and content integrity.
+- Interactive architecture inventory.
+- Recovery success metrics.
+- Recovery duration visualization.
+- Structured incident history.
+- Expandable incident timelines.
+- Chaos engineering results.
+- Manual and configured automatic refresh.
+
+### Dashboard Access
+
+The dashboard listens on 127.0.0.1:8000 and is accessed through
+authorized AWS Systems Manager port forwarding.
+
+No public dashboard listener is required.
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/info | Application information |
+| GET | /api/health | API health |
+| GET | /api/infrastructure | Infrastructure health |
+| GET | /api/incidents | Incident history |
+| GET | /api/analytics | Recovery analytics |
+
+The dashboard is read-only and does not execute remediation.
+
+## Chaos Engineering and Recovery Evaluation
+
+Five controlled fault-injection experiments were conducted
+against managed web infrastructure.
+
+| Experiment | Failure Scenario | Detection | Recovery | Result |
+|---|---|---:|---:|---|
+| 001 | Nginx service stop | 15.645 s | 152.246 s | Success |
+| 002 | Website file deletion | 41.887 s | 178.238 s | Success |
+| 003 | Website file deletion | 32.716 s | 158.621 s | Success |
+| 004 | Website content drift | 14.591 s | 140.491 s | Success |
+| 005 | Nginx package removal | 27.817 s | 163.969 s | Success |
+
+### Aggregate Results
 
 | Metric | Result |
 |---|---:|
-| Successful recoveries | 5/5 |
-| Observed recovery success rate | 100% |
-| Mean Time to Detect | 26.531 s |
-| Mean Time to Recover | 158.713 s |
+| Total experiments | 5 |
+| Successful recoveries | 5 |
+| Failed experiments | 0 |
+| Observed recovery rate | 100% |
+| MTTD | 26.531 s |
+| MTTR | 158.713 s |
 | Mean remediation duration | 11.147 s |
-| Production regression tests | 277 passed |
 
-- [Phase 13 validation report](docs/test-results/phase-13-chaos-validation.md)
-- [Experiment evidence](docs/test-results/phase-13/experiment-results.json)
+Three experiment reports were generated automatically.
+Two were reconstructed from historical evidence.
 
-Results represent controlled development-environment experiments.
+MTTD measures fault injection to initial detection.
+MTTR measures fault injection to verified recovery.
+Remediation duration measures the remediation execution interval.
 
+The recovery measurements include monitoring confirmation delays.
+
+### Experiment Evidence
+
+- [Chaos Validation Report](docs/test-results/phase-13-chaos-validation.md)
+- [Structured Experiment Results](docs/test-results/phase-13/experiment-results.json)
 
 ## Security and Cost Optimization
 
-- Dedicated IAM roles and restricted remediation permissions.
-- Security group-based network access controls.
-- IMDSv2 enforcement and encrypted EBS storage.
-- Restricted application permissions and authenticated monitoring.
-- Unnecessary RPC service disabled.
-- Local log rotation and seven-day CloudWatch retention.
-- Temporary deployment resource cleanup.
-- Terraform infrastructure synchronization verified.
+- Dedicated IAM roles.
+- Scoped SSM remediation permissions.
+- Restricted security group ingress.
+- No public inbound SSH access.
+- IMDSv2 enforcement.
+- Encrypted EBS storage.
+- Protected Terraform state storage.
+- Authenticated Nagios access.
+- Dedicated non-root dashboard service account.
+- Read-only dashboard data permissions.
+- Systemd application hardening.
+- Local log rotation for selected operational logs.
+- Seven-day CloudWatch log retention.
+- AWS monthly budget alerts.
+- EC2 instances stopped when not required.
 
-[Phase 14 security validation report](docs/test-results/phase-14-security-validation.md)
+See [Security Exceptions](docs/security-exceptions.md) and
+[Security Validation](docs/test-results/phase-14-security-validation.md).
+
+## Repository Structure
+
+```text
+PhoenixOps/
+|-- terraform/
+|-- puppet/
+|   |-- manifests/
+|   `-- modules/
+|-- nagios/
+|   |-- configs/
+|   |-- plugins/
+|   `-- event_handlers/
+|-- automation/
+|   |-- config/
+|   |-- remediation/
+|   `-- chaos/
+|-- dashboard/
+|   |-- services/
+|   `-- static/
+|-- scripts/
+|   |-- dashboard/
+|   `-- security/
+|-- tests/
+|   |-- unit/
+|   `-- dashboard/
+|-- docs/
+|   |-- architecture/
+|   |-- screenshots/
+|   `-- test-results/
+|-- .github/
+|   `-- workflows/
+|-- requirements.txt
+|-- requirements-dev.txt
+|-- requirements-dashboard.txt
+|-- requirements-dashboard-dev.txt
+`-- README.md
+```
+
+## Local Development
+
+Prerequisites:
+
+- Git
+- Python 3.10 or 3.12
+- Terraform
+- AWS CLI
+- AWS Session Manager Plugin
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/Hemanth870-tech/PhoenixOps.git
+cd PhoenixOps
+```
+
+Create a virtual environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
+python -m pip install -r requirements-dev.txt -r requirements-dashboard-dev.txt
+python -m pip check
+```
+
+Run automated tests:
+
+```powershell
+$env:AWS_EC2_METADATA_DISABLED = "true"
+python -m pytest tests/ -q
+```
+
+Run the dashboard locally:
+
+```powershell
+python -m uvicorn dashboard.main:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000.
+
+Local dashboard mode displays historical experiment results.
+Live infrastructure and incident data require the corresponding
+AWS-hosted monitoring sources.
+
+## Documentation and Validation Evidence
+
+| Document | Description |
+|---|---|
+| [Architecture Index](docs/architecture/README.md) | Complete architecture documentation |
+| [Nagios Validation](docs/test-results/phase-7-nagios-validation.md) | Monitoring validation |
+| [PuppetDB Discovery](docs/test-results/phase-8-puppetdb-discovery-validation.md) | Dynamic monitoring discovery |
+| [Core Remediation](docs/test-results/phase-9-remediation-validation.md) | Automated recovery validation |
+| [Python Remediation](docs/test-results/phase-10-python-remediation-validation.md) | Python engine and safeguards |
+| [Observability](docs/test-results/phase-11-observability-validation.md) | CloudWatch and SNS integration |
+| [CI/CD Validation](docs/test-results/phase-12-cicd-validation.md) | Automated validation and packaging |
+| [Chaos Engineering](docs/test-results/phase-13-chaos-validation.md) | Fault injection and recovery metrics |
+| [Security Validation](docs/test-results/phase-14-security-validation.md) | Security and cost controls |
+
+## Known Limitations
+
+- Single control node and single Availability Zone.
+- Development and demonstration infrastructure rather than
+  a highly available production environment.
+- Manual PuppetDB resource collection and Nagios reload.
+- Operator-controlled AWS deployment.
+- GitHub-to-AWS OIDC integration deferred.
+- CPU escalation tested using a simulated event.
+- Live CPU, disk and host failure escalation not validated.
+- Limited experimental sample of five recovery experiments.
+- Two reconstructed historical experiment reports.
+- No matched manual versus scheduled versus event-driven
+  recovery benchmark.
+- Public IPv4 addresses and outbound internet access retained.
+- AWS budget alerts do not enforce a hard spending limit.
+
+## Future Enhancements
+
+- Multi-AZ infrastructure and control-plane redundancy.
+- Automated monitoring discovery and configuration reload.
+- GitHub Actions OIDC deployment integration.
+- Expanded live failure and escalation testing.
+- Comparative recovery performance benchmarking.
+- Long-term recovery analytics and incident storage.
+- Infrastructure and application scalability testing.
+
+## Project Status
+
+Core infrastructure, automated remediation, observability,
+chaos testing, security controls and the live dashboard
+have been implemented and validated.
+
+Final project acceptance testing is tracked separately from
+the implementation results.
+
+## Deployment and Operations
+
+- [Deployment Guide](docs/deployment-guide.md)
+- [Operational Runbook](docs/operations-runbook.md)
+- [Known Limitations and Future Enhancements](docs/known-limitations.md)
+- [Dashboard Validation Report](docs/test-results/phase-15-dashboard-validation.md)
+- [Screenshot Evidence](docs/screenshots/README.md)
